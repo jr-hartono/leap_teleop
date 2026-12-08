@@ -36,34 +36,34 @@
     <light pos="0.4 0 1.5" dir="0 0 -1" directional="true"/>
     <geom name="floor" type="plane" size="0 0 0.05" pos="0 0 -0.75" material="floor"/>
 
-    <!-- Table top from x -0.1 to 0.8 and y -0.6 to 0.6, surface at z = 0. -->
-    <geom name="table" type="box" size="0.45 0.6 0.375" pos="0.35 0 -0.375" material="table"/>
+    <!-- Table top from x -0.1 to 1.1 and y -0.6 to 0.6, surface at z = 0. -->
+    <geom name="table" type="box" size="0.6 0.6 0.375" pos="0.5 0 -0.375" material="table"/>
 
     <!-- Menagerie's world frame is UR's base frame, which is base_link turned 180 degrees about z. -->
     <frame euler="0 0 3.14159265">
       <attach model="ur5e" body="base" prefix=""/>
     </frame>
 
-    <!-- Objects to pick, 0.4 to 0.6 m in front of the robot. -->
-    <body name="red_cube" pos="0.45 0.1 0.02">
+    <!-- Objects to pick, 0.5 to 0.7 m in front of the robot. -->
+    <body name="red_cube" pos="0.55 0.1 0.02">
       <freejoint/>
       <geom class="object" type="box" size="0.02 0.02 0.02" rgba="0.8 0.15 0.15 1"/>
     </body>
-    <body name="green_cube" pos="0.55 -0.05 0.02">
+    <body name="green_cube" pos="0.65 -0.05 0.02">
       <freejoint/>
       <geom class="object" type="box" size="0.02 0.02 0.02" rgba="0.15 0.7 0.2 1"/>
     </body>
-    <body name="blue_cylinder" pos="0.4 -0.1 0.025">
+    <body name="blue_cylinder" pos="0.5 -0.1 0.025">
       <freejoint/>
       <geom class="object" type="cylinder" size="0.025 0.025" rgba="0.15 0.3 0.8 1"/>
     </body>
-    <body name="yellow_cylinder" pos="0.6 0.15 0.03">
+    <body name="yellow_cylinder" pos="0.7 0.15 0.03">
       <freejoint/>
       <geom class="object" type="cylinder" size="0.02 0.03" rgba="0.9 0.8 0.1 1"/>
     </body>
 
     <!-- Tray to place the objects in: 0.2 x 0.2 m inside, 3 cm walls. -->
-    <body name="tray" pos="0.45 -0.35 0">
+    <body name="tray" pos="0.55 -0.35 0">
       <geom class="tray" size="0.11 0.11 0.0025" pos="0 0 0.0025"/>
       <geom class="tray" size="0.11 0.005 0.015" pos="0 0.105 0.015"/>
       <geom class="tray" size="0.11 0.005 0.015" pos="0 -0.105 0.015"/>
@@ -71,9 +71,8 @@
       <geom class="tray" size="0.005 0.1 0.015" pos="-0.105 0 0.015"/>
     </body>
 
-    <!-- Across the table in line with the robot, 0.6 m up, framing the workspace: the objects, the tray
-      and the gripper above them. Aimed at (0.42, 0, 0.1). -->
-    <camera name="front_camera" pos="0.95 0 0.6" xyaxes="0 1 0 -0.686 0 0.727" fovy="86"
+    <!-- Across the table, looking down at the objects and the tray. -->
+    <camera name="front_camera" pos="0.88 -0.08 0.38" xyaxes="0 1 0 -0.647 0 0.763" fovy="86"
       resolution="640 480"/>
   </worldbody>
 </mujoco>

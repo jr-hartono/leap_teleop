@@ -27,7 +27,7 @@ JOINTS = [
     "wrist_2_joint",
     "wrist_3_joint",
 ]
-# Elbow bent, tool pointing down: away from the singularities of UR's default pose.
+# Elbow bent, tool pointing down
 START_POSE = [0.0, -1.57, 1.57, -1.57, -1.57, 0.0]
 
 

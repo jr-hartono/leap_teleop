@@ -101,10 +101,7 @@ RViz shows both.
 
 The demos' robot, controllers and Servo setup are in
 [config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85), and the MuJoCo scene is in
-[mujoco](leap_teleop_demos/mujoco). Servo drives the arm through a `joint_trajectory_controller`.
-The gripper's driving knuckle has a `forward_command_controller`, which `leap_gripper_bridge`
-commands. The bridge's `max_velocity` moves the gripper at the knuckle's
-0.5 rad/s velocity limit, about 1.6 s for a full stroke, instead of jumping to the pinch. Rotations pivot about `gripper_tcp`, between the finger pads.
+[mujoco](leap_teleop_demos/mujoco).
 
 Hold **left Ctrl**, move your right hand above the controller, and the arm follows. Pinch your
 thumb and index finger to close the gripper. Release the key to stop; the gripper keeps its last
