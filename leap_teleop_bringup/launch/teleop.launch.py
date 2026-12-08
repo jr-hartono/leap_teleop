@@ -1,6 +1,6 @@
 import os
 
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_prefix
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -36,6 +36,7 @@ def launch_setup(context, *args):
     tracking_mode = LaunchConfiguration("tracking_mode").perform(context)
     rviz = LaunchConfiguration("rviz").perform(context).lower() == "true"
     gripper = LaunchConfiguration("gripper").perform(context).lower() == "true"
+    rviz_config = LaunchConfiguration("rviz_config").perform(context)
 
     parameters = [params_file, {"use_sim_time": use_sim_time}]
     side_parameters = parameters + [{"side": side}]
@@ -96,15 +97,8 @@ def launch_setup(context, *args):
                 package="rviz2",
                 executable="rviz2",
                 name="leap_teleop_rviz",
-                arguments=[
-                    "-d",
-                    os.path.join(
-                        get_package_share_directory("leap_teleop_viz"),
-                        "rviz",
-                        "leap_teleop.rviz",
-                    ),
-                ],
-                # The config subscribes to /leap_teleop/markers.
+                arguments=["-d", rviz_config],
+                # The default config subscribes to /leap_teleop/markers.
                 remappings=[("/leap_teleop/markers", leap_namespace + "/markers")],
                 parameters=[{"use_sim_time": use_sim_time}],
             ),
@@ -158,6 +152,13 @@ def generate_launch_description():
                 "rviz",
                 default_value="false",
                 description="Start leap_teleop_viz and an RViz window showing its markers.",
+            ),
+            DeclareLaunchArgument(
+                "rviz_config",
+                default_value=PathJoinSubstitution(
+                    [FindPackageShare("leap_teleop_viz"), "rviz", "leap_teleop.rviz"]
+                ),
+                description="RViz config file. It should subscribe to /leap_teleop/markers.",
             ),
             OpaqueFunction(function=launch_setup),
         ]

@@ -31,13 +31,12 @@ JOINTS = [
 START_POSE = [0.0, -1.57, 1.57, -1.57, -1.57, 0.0]
 
 
+def share_path(*parts):
+    return os.path.join(get_package_share_directory("leap_teleop_demos"), *parts)
+
+
 def config_path(name):
-    return os.path.join(
-        get_package_share_directory("leap_teleop_demos"),
-        "config",
-        "demo_ur5e_2f85",
-        name,
-    )
+    return share_path("config", "demo_ur5e_2f85", name)
 
 
 def load_yaml(path):
@@ -45,13 +44,16 @@ def load_yaml(path):
         return yaml.safe_load(file)
 
 
-def robot_description():
+def robot_description(hardware):
+    """URDF with the ros2_control hardware given: mock | mujoco."""
     import xacro
 
-    return xacro.process_file(config_path("robot.urdf.xacro")).toxml()
+    return xacro.process_file(
+        config_path("robot.urdf.xacro"), mappings={"hardware": hardware}
+    ).toxml()
 
 
-def robot_nodes(robot_description):
+def robot_nodes(robot_description, use_sim_time=False):
     """robot_state_publisher, controller spawner and Servo: every node but the controller manager."""
     import xacro
 
@@ -63,6 +65,7 @@ def robot_nodes(robot_description):
         get_package_share_directory("ur_moveit_config"), "config"
     )
     servo_parameters = {
+        "use_sim_time": use_sim_time,
         "robot_description": robot_description,
         "robot_description_semantic": robot_description_semantic,
         "robot_description_kinematics": load_yaml(
@@ -77,7 +80,9 @@ def robot_nodes(robot_description):
         Node(
             package="robot_state_publisher",
             executable="robot_state_publisher",
-            parameters=[{"robot_description": robot_description}],
+            parameters=[
+                {"robot_description": robot_description, "use_sim_time": use_sim_time}
+            ],
         ),
         Node(
             package="controller_manager",
@@ -151,17 +156,22 @@ def params_file_argument():
     )
 
 
-def teleop():
+def teleop(use_sim_time=False, rviz_config=None):
     """leap_teleop with the Servo and gripper bridges live.
 
-    The demo launch file declares the rviz argument with its own default.
+    The demo launch file declares the rviz argument with its own default. Without rviz_config,
+    RViz opens leap_teleop_viz's own config.
     """
+    launch_arguments = {
+        "dry_run": "false",
+        "gripper": "true",
+        "params_file": LaunchConfiguration("params_file"),
+        "rviz": LaunchConfiguration("rviz"),
+        "use_sim_time": str(use_sim_time).lower(),
+    }
+    if rviz_config:
+        launch_arguments["rviz_config"] = rviz_config
     return IncludeLaunchDescription(
         [FindPackageShare("leap_teleop_bringup"), "/launch/teleop.launch.py"],
-        launch_arguments={
-            "dry_run": "false",
-            "gripper": "true",
-            "params_file": LaunchConfiguration("params_file"),
-            "rviz": LaunchConfiguration("rviz"),
-        }.items(),
+        launch_arguments=launch_arguments.items(),
     )

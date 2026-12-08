@@ -1,8 +1,10 @@
 <?xml version="1.0"?>
-<!-- Demo robot: a UR5e with a Robotiq 2F-85 gripper, on mock hardware. -->
+<!-- Demo robot: a UR5e with a Robotiq 2F-85 gripper, on ros2_control mock hardware or in MuJoCo. -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur5e_2f85">
+  <!-- mock | mujoco -->
+  <xacro:arg name="hardware" default="mock"/>
+
   <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
-  <xacro:include filename="$(find ur_description)/urdf/ros2_control_mock_hardware.xacro"/>
   <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
   <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
 
@@ -21,11 +23,6 @@
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </xacro:ur_robot>
 
-  <xacro:ur_ros2_control
-    name="ur"
-    tf_prefix=""
-    initial_positions="${xacro.load_yaml('$(find ur_description)/config/initial_positions.yaml')}"/>
-
   <!-- Gripper on the tool flange. -->
   <xacro:ur_to_robotiq prefix="" connected_to="tool0"/>
   <!-- Robotiq's own ros2_control block commands the mimic joints too, which Jazzy rejects. -->
@@ -42,17 +39,44 @@
     <origin xyz="0 0 0.13" rpy="0 0 0"/>
   </joint>
 
-  <!-- Only the driving knuckle is commanded; robot_state_publisher moves the mimic joints. -->
-  <ros2_control name="robotiq_gripper" type="system">
-    <hardware>
-      <plugin>mock_components/GenericSystem</plugin>
-    </hardware>
-    <joint name="robotiq_85_left_knuckle_joint">
+  <!-- One block for arm and gripper: each MuJoCo hardware block would start its own simulation. -->
+  <xacro:property name="hardware" value="$(arg hardware)"/>
+  <xacro:property name="initial_positions"
+    value="${xacro.load_yaml('$(find ur_description)/config/initial_positions.yaml')}"/>
+
+  <xacro:macro name="position_joint" params="name initial_position">
+    <joint name="${name}">
       <command_interface name="position"/>
       <state_interface name="position">
-        <param name="initial_value">0.0</param>
+        <!-- MuJoCo starts from the scene's start keyframe instead. -->
+        <xacro:if value="${hardware == 'mock'}">
+          <param name="initial_value">${initial_position}</param>
+        </xacro:if>
       </state_interface>
       <state_interface name="velocity"/>
     </joint>
+  </xacro:macro>
+
+  <ros2_control name="ur5e_2f85" type="system">
+    <hardware>
+      <xacro:if value="${hardware == 'mock'}">
+        <plugin>mock_components/GenericSystem</plugin>
+        <!-- Report velocities, as UR's mock block does. -->
+        <param name="calculate_dynamics">true</param>
+      </xacro:if>
+      <xacro:if value="${hardware == 'mujoco'}">
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+        <param name="mujoco_model">$(find leap_teleop_demos)/mujoco/scene.xml</param>
+        <param name="initial_keyframe">start</param>
+      </xacro:if>
+    </hardware>
+    <xacro:position_joint name="shoulder_pan_joint" initial_position="${initial_positions['shoulder_pan_joint']}"/>
+    <xacro:position_joint name="shoulder_lift_joint" initial_position="${initial_positions['shoulder_lift_joint']}"/>
+    <xacro:position_joint name="elbow_joint" initial_position="${initial_positions['elbow_joint']}"/>
+    <xacro:position_joint name="wrist_1_joint" initial_position="${initial_positions['wrist_1_joint']}"/>
+    <xacro:position_joint name="wrist_2_joint" initial_position="${initial_positions['wrist_2_joint']}"/>
+    <xacro:position_joint name="wrist_3_joint" initial_position="${initial_positions['wrist_3_joint']}"/>
+    <!-- Only the driving knuckle is commanded; robot_state_publisher moves the mimic joints. -->
+    <xacro:position_joint name="robotiq_85_left_knuckle_joint" initial_position="0.0"/>
   </ros2_control>
 </robot>

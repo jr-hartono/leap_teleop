@@ -9,6 +9,7 @@ ament_python_install_package(${PROJECT_NAME})
 install(DIRECTORY config/ DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch)
 install(DIRECTORY mujoco/ DESTINATION share/${PROJECT_NAME}/mujoco)
+install(DIRECTORY rviz/ DESTINATION share/${PROJECT_NAME}/rviz)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_test REQUIRED)

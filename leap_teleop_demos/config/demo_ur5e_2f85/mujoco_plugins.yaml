@@ -1,0 +1,17 @@
+# Plugins of mujoco_ros2_control's ros2_control_node. Camera keys are the MJCF camera names.
+/**:
+  ros__parameters:
+    mujoco_plugins:
+      camera_plugin:
+        type: mujoco_ros2_control_plugins/CameraPlugin
+        camera_publish_rate: 30.0
+        wrist_camera:
+          frame_name: wrist_camera_optical_frame
+          image_topic: /wrist_camera/color/image_raw
+          info_topic: /wrist_camera/color/camera_info
+          depth_topic: /wrist_camera/depth/image_raw
+        front_camera:
+          frame_name: front_camera_optical_frame
+          image_topic: /front_camera/color/image_raw
+          info_topic: /front_camera/color/camera_info
+          depth_topic: /front_camera/depth/image_raw

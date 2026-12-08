@@ -82,27 +82,33 @@ with one joint position on `command_topic` (default `/gripper_controller/command
 
 ## Try the demo
 
-The demo drives a simulated UR5e with a Robotiq 2F-85 gripper, so no robot is needed:
+The demos drive a simulated UR5e with a Robotiq 2F-85 gripper, so no robot is needed. The first
+runs on ros2_control mock hardware:
 
 ```bash
 ros2 launch leap_teleop_demos demo_ur5e_2f85_mock.launch.py
 ```
 
-The demo's robot, controllers and Servo setup are in
-[config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85). The arm runs on
-ros2_control mock hardware, and Servo drives it through a `joint_trajectory_controller`. The
-gripper's driving knuckle has its own mock hardware and a `forward_command_controller`, which
-`leap_gripper_bridge` commands. The bridge's `max_velocity` moves the gripper at the knuckle's
+The second runs in MuJoCo, with some objects to try pick and place:
+
+```bash
+ros2 launch leap_teleop_demos demo_ur5e_2f85_mujoco.launch.py
+```
+
+The MuJoCo viewer opens beside RViz; closing it ends the demo. A wrist camera and a front camera
+publish colour images on `/wrist_camera/color/image_raw` and `/front_camera/color/image_raw`, and
+RViz shows both.
+
+The demos' robot, controllers and Servo setup are in
+[config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85), and the MuJoCo scene is in
+[mujoco](leap_teleop_demos/mujoco). Servo drives the arm through a `joint_trajectory_controller`.
+The gripper's driving knuckle has a `forward_command_controller`, which `leap_gripper_bridge`
+commands. The bridge's `max_velocity` moves the gripper at the knuckle's
 0.5 rad/s velocity limit, about 1.6 s for a full stroke, instead of jumping to the pinch. Rotations pivot about `gripper_tcp`, between the finger pads.
 
 Hold **left Ctrl**, move your right hand above the controller, and the arm follows. Pinch your
 thumb and index finger to close the gripper. Release the key to stop; the gripper keeps its last
 position. To re-centre, release, move your hand back, and press again.
-
-An RViz window shows the arm and the markers; add `rviz:=false` to start without it.
-
-Servo logs `Waiting to receive robot state update.` for a few seconds at startup. That stops once
-the arm has moved to its start pose.
 
 The deadman listens on every keyboard it can read; the log lists them as `listening on
 keyboard ...`. To use only one, copy the demo's
@@ -168,9 +174,8 @@ command.
 
 ## Visualization
 
-Add `rviz:=true` to `teleop.launch.py` (the mock demo sets it by default) to open an RViz window with the robot and the
-`leap_teleop_viz` markers. The fixed frame is `base_link`; change it in RViz if your base frame
-differs.
+Add `rviz:=true` to `teleop.launch.py` (the demos set it by default) to open an RViz window with the robot and the
+`leap_teleop_viz` markers.
 
 - Grey axes: the tool pose latched on the key press.
 - Solid axes: the target the bridge drives to.
@@ -242,7 +247,6 @@ container, run the driver and deadman on the host and the rest in the container.
   commanded closure before it follows, instead of jumping to the current closure.
 - Dual-arm control: the left and right hands each drive one arm.
 - Demo with the arms of a Unitree G1 humanoid.
-- Demo in MuJoCo with objects on a table to pick and place with the gripper.
 
 ## Develop
 

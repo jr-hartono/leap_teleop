@@ -8,7 +8,7 @@ from leap_teleop_demos import ur5e_2f85
 
 
 def robot(context):
-    robot_description = ur5e_2f85.robot_description()
+    robot_description = ur5e_2f85.robot_description("mock")
     return [
         *ur5e_2f85.robot_nodes(robot_description),
         Node(

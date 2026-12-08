@@ -21,6 +21,8 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>leap_teleop_bringup</exec_depend>
   <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>mujoco_ros2_control</exec_depend>
+  <exec_depend>mujoco_ros2_control_plugins</exec_depend>
   <exec_depend>moveit_servo</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
