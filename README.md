@@ -19,7 +19,8 @@ MoveIt Servo setup. The optional `leap_gripper_bridge` drives a gripper from the
 | `leap_teleop_core` | `leap_driver`, `leap_teleop_deadman`, `leap_teleop_mapper` nodes |
 | `leap_teleop_bridge` | `leap_moveit_servo_bridge` and `leap_gripper_bridge` nodes |
 | `leap_teleop_viz` | `leap_teleop_viz` node, RViz markers |
-| `leap_teleop_bringup` | Launch files and example configuration |
+| `leap_teleop_bringup` | Launch file and default configuration |
+| `leap_teleop_demos` | Demos with a simulated UR5e and Robotiq 2F-85; optional |
 
 | Topic | Type | From | Content |
 |---|---|---|---|
@@ -81,19 +82,14 @@ with one joint position on `command_topic` (default `/gripper_controller/command
 
 ## Try the demo
 
-The demo drives a simulated UR5e with a Robotiq 2F-85 gripper, so no robot is needed. It needs
-these packages:
+The demo drives a simulated UR5e with a Robotiq 2F-85 gripper, so no robot is needed:
 
 ```bash
-sudo apt install ros-jazzy-moveit-servo ros-jazzy-ur-description ros-jazzy-ur-moveit-config \
-  ros-jazzy-robotiq-description ros-jazzy-controller-manager ros-jazzy-joint-state-broadcaster \
-  ros-jazzy-joint-trajectory-controller ros-jazzy-forward-command-controller
-export ROS_DOMAIN_ID=42   # keep the demo away from any real robot on your network
-ros2 launch leap_teleop_bringup demo_ur5e_2f85.launch.py
+ros2 launch leap_teleop_demos demo_ur5e_2f85_mock.launch.py
 ```
 
 The demo's robot, controllers and Servo setup are in
-[config/demo_ur5e_2f85](leap_teleop_bringup/config/demo_ur5e_2f85). The arm runs on
+[config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85). The arm runs on
 ros2_control mock hardware, and Servo drives it through a `joint_trajectory_controller`. The
 gripper's driving knuckle has its own mock hardware and a `forward_command_controller`, which
 `leap_gripper_bridge` commands. The bridge's `max_velocity` moves the gripper at the knuckle's
@@ -103,14 +99,14 @@ Hold **left Ctrl**, move your right hand above the controller, and the arm follo
 thumb and index finger to close the gripper. Release the key to stop; the gripper keeps its last
 position. To re-centre, release, move your hand back, and press again.
 
-Add `rviz:=true` to see the arm and the markers.
+An RViz window shows the arm and the markers; add `rviz:=false` to start without it.
 
 Servo logs `Waiting to receive robot state update.` for a few seconds at startup. That stops once
 the arm has moved to its start pose.
 
 The deadman listens on every keyboard it can read; the log lists them as `listening on
 keyboard ...`. To use only one, copy the demo's
-[leap_teleop.yaml](leap_teleop_bringup/config/demo_ur5e_2f85/leap_teleop.yaml), set `device` to
+[leap_teleop.yaml](leap_teleop_demos/config/demo_ur5e_2f85/leap_teleop.yaml), set `device` to
 its `/dev/input/by-id/...-event-kbd` path, and add `params_file:=/path/to/copy.yaml` to the launch
 command.
 
@@ -172,7 +168,7 @@ command.
 
 ## Visualization
 
-Add `rviz:=true` to `teleop.launch.py` or the demo to open an RViz window with the robot and the
+Add `rviz:=true` to `teleop.launch.py` (the mock demo sets it by default) to open an RViz window with the robot and the
 `leap_teleop_viz` markers. The fixed frame is `base_link`; change it in RViz if your base frame
 differs.
 

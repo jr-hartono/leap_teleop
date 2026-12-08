@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # No LeapSDK or MoveIt here: leap_driver is skipped and the bridge needs Servo only at runtime.
+      # No LeapSDK here: leap_driver is skipped. MoveIt comes in with leap_teleop_demos.
       - name: Install ROS dependencies
         run: |
           set -e
@@ -33,7 +33,7 @@ jobs:
           /tmp/gpl-validate/bin/pip install \
             "git+https://github.com/ros-tooling/generate_parameter_library.git@3de05171627222370af8e760a3a6c3adc9dde54a#subdirectory=generate_parameter_library_py"
           for config in leap_teleop_bringup/config/leap_teleop_defaults.yaml \
-            leap_teleop_bringup/config/demo_ur5e_2f85/leap_teleop.yaml; do
+            leap_teleop_demos/config/demo_ur5e_2f85/leap_teleop.yaml; do
             env -u PYTHONPATH -u AMENT_PREFIX_PATH \
               /tmp/gpl-validate/bin/generate_parameter_library_validate \
               --param-definition leap_teleop_core/config/leap_driver_parameters.yaml \

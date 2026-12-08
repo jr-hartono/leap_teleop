@@ -49,11 +49,11 @@ check "a keyboard under /dev/input is readable" \
 
 if [ "$1" = "--demo" ]; then
   echo "Demo"
-  for package in moveit_servo ur_description ur_moveit_config robotiq_description \
-    controller_manager joint_state_broadcaster joint_trajectory_controller \
-    forward_command_controller; do
-    check "$package installed" "sudo apt install ros-jazzy-${package//_/-}" has_package "$package"
-  done
+  demos="$(dirname "$0")/../leap_teleop_demos"
+  check "leap_teleop_demos dependencies installed" \
+    "rosdep install --from-paths $demos --ignore-src -y" \
+    rosdep check --from-paths "$demos" --ignore-src
+  check "leap_teleop_demos built" "colcon build" has_package leap_teleop_demos
 fi
 
 echo
