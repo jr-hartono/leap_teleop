@@ -31,6 +31,9 @@
   <exec_depend>ur_moveit_config</exec_depend>
   <exec_depend>xacro</exec_depend>
 
+  <test_depend>ament_cmake_test</test_depend>
+  <test_depend>mujoco_vendor</test_depend>
+
   <export>
     <build_type>ament_cmake</build_type>
   </export>
