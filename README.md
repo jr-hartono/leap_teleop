@@ -1,12 +1,12 @@
 # leap_teleop
 
-Teleoperate a robot arm with your hand, using the original Leap Motion Controller (v1) and ROS 2.
+Teleoperate a robot arm with your hand, using the original Leap Motion Controller and ROS 2.
 
 Hold a key, move your hand, and the end effector follows. Release the key and the arm stops.
 
 ```
-Leap v1 → leap_driver → leap_teleop_mapper → leap_moveit_servo_bridge → MoveIt Servo
-          raw hands       filtering + pose delta    robot-specific twist
+Leap → leap_driver → leap_teleop_mapper → leap_moveit_servo_bridge → MoveIt Servo
+        raw hands   filtering + pose delta  robot-specific twist
 ```
 
 Only the bridges know about the robot. `leap_moveit_servo_bridge` drives any arm that has a
@@ -40,22 +40,29 @@ with one joint position on `command_topic` (default `/gripper_controller/command
 ## Requirements
 
 - Ubuntu 24.04 with ROS 2 Jazzy
-- Leap Motion Controller (v1) on a USB 3 port
-- Ultraleap Hand Tracking Service (`ultraleap-hand-tracking-service`), tested with 6.2.0
+- Leap Motion Controller, tested with firmware v1.7.0
+- Ultraleap Hand Tracking Service v5.17.1
 
 ## Install
 
-1. Download the Ultraleap Hand Tracking Service for Linux from
-   <https://www.ultraleap.com/downloads/leap-controller/> and install it:
+1. Install the Ultraleap Hand Tracking Service v5.17.1.
+
+   Ultraleap's apt repository, which hosted v5.17.1, is no longer available, so download it from the
+   [Internet Archive](https://web.archive.org/web/20260124060130id_/https://repo.ultraleap.com/apt/pool/main/u/ultraleap-hand-tracking-service/ultraleap-hand-tracking-service_5.17.1.0-a9f25232-1.0_amd64.deb)
+   and install it:
 
    ```bash
-   sudo apt install ./tracking-software-linux-x64-6.2.0.deb
+   sudo apt install ./ultraleap-hand-tracking-service_5.17.1.0-a9f25232-1.0_amd64.deb
    ```
 
-   Optional: the Ultraleap Control Panel (`ultraleap-hand-tracking-control-panel_1125862.deb`)
-   shows what the controller sees. It is not required for use with ROS.
-   Ultraleap's apt repository, which hosted it, is no longer available, but a copy is available on the
+   Optional: the Ultraleap Control Panel provides a GUI for viewing the camera feed and configuring
+   the device. It came from the same repository and is also on the
    [Internet Archive](https://web.archive.org/web/20260124060130if_/https://repo.ultraleap.com/apt/pool/main/u/ultraleap-hand-tracking-control-panel/ultraleap-hand-tracking-control-panel_1125862.deb).
+
+   Note: Ultraleap's download page offers a newer version, v6.2.0, but it does not work reliably
+   with the device. That version reads the device's serial number over USB on every frame, and the
+   device's firmware cannot keep up. After a few minutes the device either stops sending images,
+   or drops off the service, and only a replug brings it back. Version 5.17.1 does not do this.
 
 2. Allow your user to read the keyboard, which is used as the deadman key. Log out and back in
    afterwards.
@@ -103,7 +110,7 @@ The demos' robot, controllers and Servo setup are in
 [config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85), and the MuJoCo scene is in
 [mujoco](leap_teleop_demos/mujoco).
 
-Hold **left Ctrl**, move your right hand above the controller, and the arm follows. Pinch your
+Hold **left Ctrl**, move your right hand above the device, and the arm follows. Pinch your
 thumb and index finger to close the gripper. Release the key to stop; the gripper keeps its last
 position. To re-centre, release, move your hand back, and press again.
 
