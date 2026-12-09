@@ -62,7 +62,8 @@ with one joint position on `command_topic` (default `/gripper_controller/command
    Note: Ultraleap's download page offers a newer version, v6.2.0, but it does not work reliably
    with the device. That version reads the device's serial number over USB on every frame, and the
    device's firmware cannot keep up. After a few minutes the device either stops sending images,
-   or drops off the service, and only a replug brings it back. Version 5.17.1 does not do this.
+   or drops off the service, and only a replug brings it back. Version 5.17.1 sends far fewer of
+   these requests, but the device can still freeze, so step 4 installs a fix.
 
 2. Allow your user to read the keyboard, which is used as the deadman key. Log out and back in
    afterwards.
@@ -81,7 +82,15 @@ with one joint position on `command_topic` (default `/gripper_controller/command
    source install/setup.bash
    ```
 
-4. Check the setup from the workspace root. Each failed check prints its fix.
+4. Install the fix for the device freeze from the workspace root. The device's firmware can freeze
+   when the service asks for its name while it streams video. See
+   [tools/leapd_fix](tools/leapd_fix/README.md) for the details.
+
+   ```bash
+   sudo src/leap_teleop/tools/leapd_fix/install.sh
+   ```
+
+5. Check the setup from the workspace root. Each failed check prints its fix.
 
    ```bash
    src/leap_teleop/tools/check_setup.sh

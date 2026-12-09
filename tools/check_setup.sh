@@ -18,6 +18,14 @@ driver_links_leapc() {
   libs=$(ldd "$(ros2 pkg prefix leap_teleop_core)/lib/leap_teleop_core/leap_driver") || return 1
   grep -q 'libLeapC.* => /' <<<"$libs" && ! grep -q 'not found' <<<"$libs"
 }
+# The freeze fix is in the service's environment and was installed before the service started.
+leapd_fix_loaded() {
+  local lib=/usr/local/lib/leapd_fix.so started
+  [ -f "$lib" ] || return 1
+  systemctl show -p Environment --value ultraleap-hand-tracking-service | grep -q "LD_PRELOAD=$lib" || return 1
+  started=$(systemctl show -p ActiveEnterTimestamp --value ultraleap-hand-tracking-service)
+  [ -n "$started" ] && [ "$(date -d "$started" +%s)" -ge "$(stat -c %Y "$lib")" ]
+}
 keyboard_readable() {
   local dev
   for dev in /dev/input/by-id/*-event-kbd; do [ -r "$dev" ] && return 0; done
@@ -40,6 +48,9 @@ else
 fi
 check "service running" "sudo systemctl restart ultraleap-hand-tracking-service" \
   systemctl is-active --quiet ultraleap-hand-tracking-service
+if [[ $version == 5.17.1* ]]; then
+  check "freeze fix loaded in the service" "sudo $(dirname "$0")/leapd_fix/install.sh" leapd_fix_loaded
+fi
 check "service listening on 127.0.0.1:12345" \
   "sudo systemctl restart ultraleap-hand-tracking-service" leap_port_open
 check "Leap Motion Controller on USB" "plug it in" leap_on_usb
