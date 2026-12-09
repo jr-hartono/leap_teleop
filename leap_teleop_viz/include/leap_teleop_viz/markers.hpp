@@ -9,6 +9,7 @@
 
 #include "leap_teleop_core/delta_builder.hpp"
 #include "leap_teleop_core/frames.hpp"
+#include "leap_teleop_msgs/msg/hand.hpp"
 
 namespace leap_teleop::viz {
 
@@ -32,6 +33,13 @@ std::array<visualization_msgs::msg::Marker, 3> axes(const geometry_msgs::msg::Po
 std::array<visualization_msgs::msg::Marker, 3> axes(const geometry_msgs::msg::Pose& pose,
                                                     double length, double diameter,
                                                     const std_msgs::msg::ColorRGBA& rgba);
+
+// A hand's skeleton in the hand's frame, drawn like Ultraleap's Capsule Hand: one line list
+// with the bones, the palm's outline and the forearm as a box, and one sphere list with the
+// joints and the box's corners. Header, ns and id are left to the caller.
+std::array<visualization_msgs::msg::Marker, 2> skeleton(const leap_teleop_msgs::msg::Hand& hand,
+                                                        double line_width, double joint_diameter,
+                                                        const std_msgs::msg::ColorRGBA& rgba);
 
 // Static transform base frame -> leap_operator_frame: the mapper's yaw, placed at a
 // display offset.

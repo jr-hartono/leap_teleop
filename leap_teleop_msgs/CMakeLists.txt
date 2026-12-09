@@ -9,7 +9,9 @@ find_package(ament_cmake_auto REQUIRED)
 ament_auto_find_build_dependencies()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/Bone.msg"
   "msg/DeadmanState.msg"
+  "msg/Digit.msg"
   "msg/Hand.msg"
   "msg/TrackingFrame.msg"
   "msg/TeleopHand.msg"

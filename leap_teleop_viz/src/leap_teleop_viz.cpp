@@ -47,6 +47,7 @@ constexpr char kTargetNs[] = "target";
 constexpr char kUnscaledTargetNs[] = "target_before_scaling";
 constexpr char kTwistNs[] = "twist";
 constexpr char kRawPalmNs[] = "raw_palm";
+constexpr char kRawSkeletonNs[] = "raw_skeleton";
 constexpr char kFilteredPalmNs[] = "filtered_palm";
 constexpr char kHandLabelNs[] = "hand_label";
 
@@ -368,6 +369,15 @@ class VizNode : public rclcpp::Node {
         raw.insert(raw.end(), palm_axes.begin(), palm_axes.end());
       }
       add(array, raw, kDeviceFrame, kRawPalmNs, kMarkerLifetime);
+      for (const auto& hand : hands_->hands) {
+        // Ids by side, so one hand leaving does not touch the other's skeleton.
+        const int first_id = hand.side == Hand::LEFT ? 0 : 2;
+        const auto skeleton = viz::skeleton(hand, 0.007, 0.012, viz::color(0.9F, 0.9F, 0.9F, 0.8F));
+        for (std::size_t offset = 0; offset < skeleton.size(); ++offset) {
+          array.markers.push_back(stamped(skeleton[offset], kDeviceFrame, kRawSkeletonNs,
+                                          first_id + static_cast<int>(offset), kMarkerLifetime));
+        }
+      }
       render_hand_labels(array);
     }
     for (std::size_t index = 0; index < kSides.size(); ++index) {

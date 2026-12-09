@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstring>
 #include <leap_teleop_core/leap_driver_parameters.hpp>
+#include <leap_teleop_msgs/msg/bone.hpp>
 #include <leap_teleop_msgs/msg/hand.hpp>
 #include <leap_teleop_msgs/msg/tracking_frame.hpp>
 #include <memory>
@@ -51,6 +52,7 @@ LeapConnection::~LeapConnection() {
 
 namespace {
 
+using leap_teleop_msgs::msg::Bone;
 using leap_teleop_msgs::msg::Hand;
 using leap_teleop_msgs::msg::TrackingFrame;
 
@@ -88,6 +90,26 @@ const char* tracking_mode_name(eLeapTrackingMode mode) {
     default:
       return "unknown";
   }
+}
+
+geometry_msgs::msg::Point point_from_mm(const LEAP_VECTOR& mm) {
+  geometry_msgs::msg::Point point;
+  point.x = mm.x * 0.001F;
+  point.y = mm.y * 0.001F;
+  point.z = mm.z * 0.001F;
+  return point;
+}
+
+Bone bone_from_leap(const LEAP_BONE& leap) {
+  Bone bone;
+  bone.prev_joint = point_from_mm(leap.prev_joint);
+  bone.next_joint = point_from_mm(leap.next_joint);
+  bone.width = leap.width * 0.001F;
+  bone.orientation.x = leap.rotation.x;
+  bone.orientation.y = leap.rotation.y;
+  bone.orientation.z = leap.rotation.z;
+  bone.orientation.w = leap.rotation.w;
+  return bone;
 }
 
 // The mode value for TrackingFrame, unknown for a mode other than desktop or head-mounted.
@@ -363,9 +385,7 @@ void LeapDriverNode::publish_tracking(const LEAP_TRACKING_EVENT* frame) {
       reported.side = (hand.type == eLeapHandType_Left) ? Hand::LEFT : Hand::RIGHT;
       reported.visible_time_us = hand.visible_time;
 
-      reported.pose.position.x = hand.palm.position.x * 0.001F;
-      reported.pose.position.y = hand.palm.position.y * 0.001F;
-      reported.pose.position.z = hand.palm.position.z * 0.001F;
+      reported.pose.position = point_from_mm(hand.palm.position);
       reported.pose.orientation.x = hand.palm.orientation.x;
       reported.pose.orientation.y = hand.palm.orientation.y;
       reported.pose.orientation.z = hand.palm.orientation.z;
@@ -374,6 +394,14 @@ void LeapDriverNode::publish_tracking(const LEAP_TRACKING_EVENT* frame) {
       reported.pinch_strength = clamp_unit_strength(hand.pinch_strength);
       reported.pinch_distance = non_negative_distance(hand.pinch_distance);
       reported.grab_strength = clamp_unit_strength(hand.grab_strength);
+      for (std::size_t finger = 0; finger < reported.digits.size(); ++finger) {
+        const LEAP_DIGIT& digit = hand.digits[finger];
+        for (std::size_t bone = 0; bone < reported.digits[finger].bones.size(); ++bone) {
+          reported.digits[finger].bones[bone] = bone_from_leap(digit.bones[bone]);
+        }
+        reported.digits[finger].is_extended = digit.is_extended != 0;
+      }
+      reported.arm = bone_from_leap(hand.arm);
 
       tracking_frame.hands.push_back(reported);
     }

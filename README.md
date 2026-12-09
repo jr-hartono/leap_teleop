@@ -194,9 +194,9 @@ Add `rviz:=true` to `teleop.launch.py` (the demos set it by default) to open an 
 - Solid axes: the target the bridge drives to.
 - Faded axes: the target without `translation_scale` and `rotation_scale`.
 - Yellow and magenta arrows at the tool: the linear and angular twist.
-- Hands, drawn at `leap_operator_frame_offset`: faded axes raw from the controller, labelled L or
-  R, and solid axes after filtering, with a ball from white (open) to black (closed) showing the
-  gripper closure.
+- Hands, drawn at `leap_operator_frame_offset`: faded axes and a white skeleton raw from the
+  controller, labelled L or R, and solid axes after filtering, with a ball from white (open) to
+  black (closed) showing the gripper closure.
 
 ## Tuning
 

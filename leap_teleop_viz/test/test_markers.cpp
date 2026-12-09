@@ -159,3 +159,67 @@ TEST(HandFrames, FilteredPalmAxesMatchTheRawPalmAxes) {
     EXPECT_TRUE(same_rotation(filtered, raw_in_operator));
   }
 }
+
+namespace {
+
+geometry_msgs::msg::Point point(double x, double y, double z) {
+  geometry_msgs::msg::Point p;
+  p.x = x;
+  p.y = y;
+  p.z = z;
+  return p;
+}
+
+// A flat hand: finger f's joints run along y from x = f, one unit per joint.
+leap_teleop_msgs::msg::Hand flat_hand() {
+  leap_teleop_msgs::msg::Hand hand;
+  for (std::size_t finger = 0; finger < hand.digits.size(); ++finger) {
+    for (std::size_t bone = 0; bone < 4; ++bone) {
+      hand.digits[finger].bones[bone].prev_joint = point(finger, bone, 0.0);
+      hand.digits[finger].bones[bone].next_joint = point(finger, bone + 1.0, 0.0);
+    }
+  }
+  hand.arm.prev_joint = point(2.0, -3.0, 0.0);
+  hand.arm.next_joint = point(2.0, -1.0, 0.0);
+  return hand;
+}
+
+}  // namespace
+
+TEST(Skeleton, DrawsLikeTheCapsuleHand) {
+  leap_teleop_msgs::msg::Hand hand = flat_hand();
+  hand.arm.width = 0.5;  // The default orientation puts the bone's x axis along x.
+  const auto markers =
+      leap_teleop::viz::skeleton(hand, 0.003, 0.008, leap_teleop::viz::color(1.0F, 1.0F, 1.0F));
+  const auto& lines = markers[0];
+  const auto& joints = markers[1];
+  EXPECT_EQ(lines.type, visualization_msgs::msg::Marker::LINE_LIST);
+  EXPECT_EQ(joints.type, visualization_msgs::msg::Marker::SPHERE_LIST);
+  // Three segments per finger, the index metacarpal, 3 knuckle segments, the pinky metacarpal, the
+  // base of the palm, and 4 box sides.
+  ASSERT_EQ(lines.points.size(), 2U * (15 + 1 + 3 + 1 + 1 + 4));
+  // Four spheres per finger, the pinky's base, and the box's four corners.
+  ASSERT_EQ(joints.points.size(), 20U + 1U + 4U);
+  // The thumb starts at the base of the index metacarpal: (1, 0).
+  EXPECT_DOUBLE_EQ(joints.points[0].x, 1.0);
+  EXPECT_DOUBLE_EQ(joints.points[0].y, 0.0);
+  EXPECT_DOUBLE_EQ(lines.points[0].x, 1.0);
+  EXPECT_DOUBLE_EQ(lines.points[0].y, 0.0);
+  EXPECT_DOUBLE_EQ(lines.points[1].x, 0.0);
+  EXPECT_DOUBLE_EQ(lines.points[1].y, 2.0);
+  // The base of the palm: pinky base (4, 0) to index base (1, 0).
+  const std::size_t base = lines.points.size() - 10;
+  EXPECT_DOUBLE_EQ(lines.points[base].x, 4.0);
+  EXPECT_DOUBLE_EQ(lines.points[base + 1].x, 1.0);
+  EXPECT_DOUBLE_EQ(lines.points[base + 1].y, 0.0);
+  // The box: 0.7 of the arm's width, the wrist end 5% of the arm's length nearer the elbow.
+  const std::size_t box = lines.points.size() - 8;
+  EXPECT_DOUBLE_EQ(lines.points[box].x, 2.0 - 0.175);
+  EXPECT_DOUBLE_EQ(lines.points[box].y, -3.0);
+  EXPECT_DOUBLE_EQ(lines.points[box + 1].x, 2.0 - 0.175);
+  EXPECT_DOUBLE_EQ(lines.points[box + 1].y, -1.1);
+  EXPECT_DOUBLE_EQ(lines.points[box + 3].x, 2.0 + 0.175);
+  EXPECT_DOUBLE_EQ(lines.points[box + 3].y, -1.1);
+  EXPECT_DOUBLE_EQ(joints.points.back().x, 2.0 + 0.175);
+  EXPECT_DOUBLE_EQ(joints.points.back().y, -3.0);
+}
