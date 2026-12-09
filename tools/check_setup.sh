@@ -13,6 +13,11 @@ service_version() { dpkg-query -W -f='${Version}' ultraleap-hand-tracking-servic
 leap_port_open() { ss -ltn | grep -q '127.0.0.1:12345 '; }
 leap_on_usb() { lsusb -d f182: | grep -q .; }
 driver_built() { ros2 pkg executables leap_teleop_core | grep -q leap_driver; }
+driver_links_leapc() {
+  local libs
+  libs=$(ldd "$(ros2 pkg prefix leap_teleop_core)/lib/leap_teleop_core/leap_driver") || return 1
+  grep -q 'libLeapC.* => /' <<<"$libs" && ! grep -q 'not found' <<<"$libs"
+}
 keyboard_readable() {
   local dev
   for dev in /dev/input/by-id/*-event-kbd; do [ -r "$dev" ] && return 0; done
@@ -25,20 +30,24 @@ check "leap_teleop workspace sourced" "source ./install/setup.bash" has_package 
 
 echo "Ultraleap"
 version=$(service_version)
-if [ -n "$version" ]; then
-  pass "Hand Tracking Service installed (version: $version)"
+if [ -z "$version" ]; then
+  fail "Hand Tracking Service installed" "install v5.17.1, see Install in README.md"
+elif [[ $version == 6.2.0* ]]; then
+  fail "Hand Tracking Service is not v6.2.0 (installed: $version)" \
+    "v6.2.0 drops the device after a few minutes; install v5.17.1, see Install in README.md"
 else
-  fail "Hand Tracking Service installed" \
-    "install the .deb from https://www.ultraleap.com/downloads/leap-controller/"
+  pass "Hand Tracking Service installed (version: $version)"
 fi
 check "service running" "sudo systemctl restart ultraleap-hand-tracking-service" \
   systemctl is-active --quiet ultraleap-hand-tracking-service
 check "service listening on 127.0.0.1:12345" \
   "sudo systemctl restart ultraleap-hand-tracking-service" leap_port_open
-check "Leap Motion Controller on USB" "plug it into a USB 3 port" leap_on_usb
+check "Leap Motion Controller on USB" "plug it in" leap_on_usb
 if has_package leap_teleop_core >/dev/null 2>&1; then
   check "leap_driver built" \
     "rebuild after installing the service: colcon build --cmake-clean-cache" driver_built
+  check "leap_driver links the installed LeapC" \
+    "rebuild after changing the service version: colcon build --cmake-clean-cache" driver_links_leapc
 else
   echo "  skip  leap_driver built (source the workspace first)"
 fi
