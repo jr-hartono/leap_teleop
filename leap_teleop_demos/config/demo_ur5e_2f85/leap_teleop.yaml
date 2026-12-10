@@ -18,7 +18,7 @@
     yaw: 0.0
 
     # Tuned to cover the UR5e's reach.
-    translation_scale: 1.5
+    translation_scale: 1.8
     rotation_scale: 1.2
 
     deadband_translation: 0.002
