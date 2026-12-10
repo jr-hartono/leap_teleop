@@ -105,11 +105,23 @@ runs on ros2_control mock hardware:
 ros2 launch leap_teleop_demos demo_ur5e_2f85_mock.launch.py
 ```
 
+
+
+https://github.com/user-attachments/assets/e4c4ae80-b113-4bdc-a6f2-7dc940439933
+
+
+
 The second runs in MuJoCo, with some objects to try pick and place:
 
 ```bash
 ros2 launch leap_teleop_demos demo_ur5e_2f85_mujoco.launch.py
 ```
+
+
+
+https://github.com/user-attachments/assets/34978feb-bf69-41a1-9aa5-f2b21584b10e
+
+
 
 The MuJoCo viewer opens beside RViz; closing it ends the demo. A wrist camera and a front camera
 publish colour images on `/wrist_camera/color/image_raw` and `/front_camera/color/image_raw`, and
