@@ -115,6 +115,12 @@ The MuJoCo viewer opens beside RViz; closing it ends the demo. A wrist camera an
 publish colour images on `/wrist_camera/color/image_raw` and `/front_camera/color/image_raw`, and
 RViz shows both.
 
+To put the arm, gripper and objects back to their start poses, release the deadman key and run:
+
+```bash
+ros2 run leap_teleop_demos reset_scene
+```
+
 The demos' robot, controllers and Servo setup are in
 [config/demo_ur5e_2f85](leap_teleop_demos/config/demo_ur5e_2f85), and the MuJoCo scene is in
 [mujoco](leap_teleop_demos/mujoco).

@@ -6,6 +6,11 @@ find_package(ament_cmake_python REQUIRED)
 
 ament_python_install_package(${PROJECT_NAME})
 
+install(PROGRAMS scripts/reset_scene.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME reset_scene
+)
+
 install(DIRECTORY config/ DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch)
 install(DIRECTORY mujoco/ DESTINATION share/${PROJECT_NAME}/mujoco)
