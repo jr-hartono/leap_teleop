@@ -120,6 +120,43 @@ while it was untracked.
    src/leap_teleop/tools/check_setup.sh
    ```
 
+## Install with Docker
+
+This runs the Ultraleap service on any Linux distribution. You need Docker with Compose on an
+x86_64 host, and the Ultraleap service must not run on the host.
+
+1. Build the images. This downloads the service and includes the freeze fix:
+
+   ```bash
+   docker compose build
+   ```
+
+2. Start the service and accept the Ultraleap EULA once:
+
+   ```bash
+   docker compose up -d leapd
+   docker compose exec leapd leapctl eula
+   ```
+
+3. Start a shell in the workspace:
+
+   ```bash
+   docker compose run --rm demos
+   ```
+
+   Run the commands from [Try the demo](#try-the-demo) in this shell.
+
+To build the driver in your own image, build `leapd` first, then add these lines to your
+Dockerfile to copy LeapC from it:
+
+```dockerfile
+COPY --from=leap_teleop/leapd /usr/include/LeapC.h /usr/include/
+COPY --from=leap_teleop/leapd /usr/lib/ultraleap-hand-tracking-service/ /usr/lib/ultraleap-hand-tracking-service/
+COPY --from=leap_teleop/leapd /usr/lib/x86_64-linux-gnu/cmake/LeapSDK/ /usr/lib/x86_64-linux-gnu/cmake/LeapSDK/
+RUN ln -s /usr/lib/ultraleap-hand-tracking-service/libLeapC.so.5 /usr/lib/x86_64-linux-gnu/libLeapC.so.5 \
+  && ln -s /usr/lib/ultraleap-hand-tracking-service/libLeapC.so /usr/lib/x86_64-linux-gnu/libLeapC.so
+```
+
 ## Try the demo
 
 The demos drive a simulated UR5e with a Robotiq 2F-85 gripper, so no robot is needed.
@@ -170,8 +207,8 @@ https://github.com/user-attachments/assets/34978feb-bf69-41a1-9aa5-f2b21584b10e
      positions.
    - `rviz`: `true` opens RViz with the robot and the markers.
 
-   The driver must run on the same host as the Ultraleap service. If the robot stack runs in a
-   container, run the driver and deadman on the host.
+   The driver must share a network with the Ultraleap service. If the robot stack runs in a
+   container, give it the host network, or run the driver and deadman on the host.
 
 4. Switch Servo to twist input. Do this after every Servo start:
 

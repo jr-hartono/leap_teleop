@@ -1,0 +1,15 @@
+.git
+build
+install
+log
+.worktrees
+**/__pycache__
+.pytest_cache
+.ruff_cache
+MUJOCO_LOG.TXT
+
+.dockerignore
+Dockerfile
+compose.yaml
+README.md
+.github

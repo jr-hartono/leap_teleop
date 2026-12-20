@@ -1,0 +1,57 @@
+name: leap_teleop
+
+services:
+  leapd:
+    container_name: leapd
+    build:
+      context: .
+      target: leapd
+    image: leap_teleop/leapd
+    # Share the host network, since leapd listens on 127.0.0.1 only
+    network_mode: host
+    init: true
+    restart: unless-stopped
+    volumes:
+      # Mount the whole USB tree, so the device still works after a replug
+      - /dev/bus/usb:/dev/bus/usb
+      - /run/udev:/run/udev:ro
+      # Keep the config and EULA acceptance across restarts
+      - ultraleap-config:/etc/ultraleap
+    # Allow access to USB devices
+    device_cgroup_rules:
+      - "c 189:* rmw"
+
+  demos:
+    container_name: leap_teleop_demos
+    build:
+      context: .
+      target: demos
+    image: leap_teleop/demos
+    # Share the host network to reach leapd and other ROS nodes
+    network_mode: host
+    # Share memory with ROS processes on the host
+    ipc: host
+    depends_on:
+      - leapd
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY
+      - XAUTHORITY=/tmp/.Xauthority
+      - ROS_DOMAIN_ID
+    volumes:
+      # Mount the keyboards for the deadman key
+      - /dev/input:/dev/input:ro
+      - /run/udev:/run/udev:ro
+      # Mount the X11 socket and cookie, served by XWayland on Wayland
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${XAUTHORITY:-~/.Xauthority}:/tmp/.Xauthority:ro
+    # Allow GPU rendering for RViz and MuJoCo
+    devices:
+      - /dev/dri
+    # Allow reading input devices
+    device_cgroup_rules:
+      - "c 13:* r"
+
+volumes:
+  ultraleap-config:
